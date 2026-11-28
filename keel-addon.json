@@ -6,6 +6,9 @@
     "capabilities": [
         "auth"
     ],
+    "panel": {
+        "register": "jwtProvider"
+    },
     "steps": [
         {
             "type": "go_get",
