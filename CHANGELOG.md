@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/slice-soft/ss-keel-jwt/compare/v1.8.2...v1.9.0) (2026-11-29)
+
+
+### Features
+
+* verify token issuer and answer 401 with the core error body ([#32](https://github.com/slice-soft/ss-keel-jwt/issues/32)) ([8a397b3](https://github.com/slice-soft/ss-keel-jwt/commit/8a397b3c5c8cc6c2d9ec5987bad74bb92f22fa01))
+
 ## [1.8.2](https://github.com/slice-soft/ss-keel-jwt/compare/v1.8.1...v1.8.2) (2026-05-08)
 
 
