@@ -109,7 +109,9 @@ func (j *JWT) GenerateToken(data any) (string, error) {
 }
 
 // ValidateToken parses and validates a token string (with or without the
-// "Bearer " prefix). Returns the parsed claims map on success.
+// "Bearer " prefix). The token must carry this provider's issuer: two services
+// sharing a secret do not accept each other's tokens. Returns the parsed
+// claims map on success.
 func (j *JWT) ValidateToken(tokenString string) (gojwt.MapClaims, error) {
 	raw := stripBearer(tokenString)
 	token, err := gojwt.Parse(raw, func(t *gojwt.Token) (any, error) {
@@ -117,7 +119,7 @@ func (j *JWT) ValidateToken(tokenString string) (gojwt.MapClaims, error) {
 			return nil, fmt.Errorf("jwt: unexpected signing method: %v", t.Header["alg"])
 		}
 		return []byte(j.cfg.SecretKey), nil
-	}, gojwt.WithExpirationRequired())
+	}, gojwt.WithExpirationRequired(), gojwt.WithIssuer(j.cfg.Issuer))
 	if err != nil {
 		j.tryEmit(contracts.PanelEvent{
 			Timestamp: time.Now(),
@@ -175,20 +177,28 @@ func (j *JWT) Middleware() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		header := c.Get("Authorization")
 		if header == "" {
-			return c.Status(fiber.StatusUnauthorized).
-				JSON(fiber.Map{"error": "missing authorization header"})
+			return unauthorized(c, "missing authorization header")
 		}
 		claims, err := j.ValidateToken(header)
 		if err != nil {
 			if j.logger != nil {
 				j.logger.Warn("jwt middleware: %v", err)
 			}
-			return c.Status(fiber.StatusUnauthorized).
-				JSON(fiber.Map{"error": "invalid or expired token"})
+			return unauthorized(c, "invalid or expired token")
 		}
 		c.Locals(localsKey, claims)
 		return c.Next()
 	}
+}
+
+// unauthorized answers 401 with the body ss-keel-core gives every KError, so
+// clients parse one error shape across the API.
+func unauthorized(c *fiber.Ctx, message string) error {
+	return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
+		"status_code": fiber.StatusUnauthorized,
+		"code":        "UNAUTHORIZED",
+		"message":     message,
+	})
 }
 
 // ClaimsFromCtx retrieves the JWT claims stored by the middleware.
