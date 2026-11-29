@@ -125,3 +125,24 @@ func TestSign_SatisfiesOAuthTokenSigner(t *testing.T) {
 		t.Errorf("expected email=user@example.com, got %v", data["email"])
 	}
 }
+
+func TestValidateToken_RejectsAnotherIssuer(t *testing.T) {
+	billing, err := jwt.New(jwt.Config{SecretKey: "shared-secret", Issuer: "billing"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	census, err := jwt.New(jwt.Config{SecretKey: "shared-secret", Issuer: "census"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	token, err := billing.Sign("user-1", map[string]any{"role": "admin"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := census.ValidateToken(token); err == nil {
+		t.Fatal("a token issued by another service was accepted")
+	}
+	if _, err := billing.ValidateToken(token); err != nil {
+		t.Fatalf("own token rejected: %v", err)
+	}
+}

@@ -109,7 +109,9 @@ func (j *JWT) GenerateToken(data any) (string, error) {
 }
 
 // ValidateToken parses and validates a token string (with or without the
-// "Bearer " prefix). Returns the parsed claims map on success.
+// "Bearer " prefix). The token must carry this provider's issuer: two services
+// sharing a secret do not accept each other's tokens. Returns the parsed
+// claims map on success.
 func (j *JWT) ValidateToken(tokenString string) (gojwt.MapClaims, error) {
 	raw := stripBearer(tokenString)
 	token, err := gojwt.Parse(raw, func(t *gojwt.Token) (any, error) {
@@ -117,7 +119,7 @@ func (j *JWT) ValidateToken(tokenString string) (gojwt.MapClaims, error) {
 			return nil, fmt.Errorf("jwt: unexpected signing method: %v", t.Header["alg"])
 		}
 		return []byte(j.cfg.SecretKey), nil
-	}, gojwt.WithExpirationRequired())
+	}, gojwt.WithExpirationRequired(), gojwt.WithIssuer(j.cfg.Issuer))
 	if err != nil {
 		j.tryEmit(contracts.PanelEvent{
 			Timestamp: time.Now(),
