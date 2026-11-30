@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/slice-soft/ss-keel-jwt/compare/v1.9.0...v1.10.0) (2026-11-30)
+
+
+### Features
+
+* require Go 1.26 ([#34](https://github.com/slice-soft/ss-keel-jwt/issues/34)) ([50151d7](https://github.com/slice-soft/ss-keel-jwt/commit/50151d7c4a551ef5b3d02a2ba6ed0332d2e4af2d))
+
 ## [1.9.0](https://github.com/slice-soft/ss-keel-jwt/compare/v1.8.2...v1.9.0) (2026-11-29)
 
 
