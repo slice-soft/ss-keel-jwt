@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.1](https://github.com/slice-soft/ss-keel-jwt/compare/v1.10.0...v1.10.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** require ss-keel-core v0.17.0 ([#36](https://github.com/slice-soft/ss-keel-jwt/issues/36)) ([7eeaf90](https://github.com/slice-soft/ss-keel-jwt/commit/7eeaf90d576110b21e186f5e7c09fa1c644cba9c))
+
 ## [1.10.0](https://github.com/slice-soft/ss-keel-jwt/compare/v1.9.0...v1.10.0) (2026-11-30)
 
 
